@@ -7,6 +7,7 @@ import { ing, opt } from './helpers'
 const breakfastsX: Recipe[] = [
   {
     id: 'bx-oven-pancake-quark',
+    link: { url: 'https://www.valio.fi/reseptit/pannukakku/', label: 'Valio: Pannukakku' },
     type: 'breakfast',
     name: { fi: 'Pannukakku uunissa, rahka ja marjat', en: 'Finnish oven pancake with quark and berries' },
     minutes: 30,
@@ -221,6 +222,7 @@ const breakfastsX: Recipe[] = [
   },
   {
     id: 'bx-oven-shakshuka',
+    link: { url: 'https://www.valio.fi/reseptit/shakshuka/', label: 'Valio: Shakshuka' },
     type: 'breakfast',
     name: { fi: 'Uunishakshuka fetalla', en: 'Oven shakshuka with feta' },
     minutes: 25,
@@ -255,6 +257,7 @@ const breakfastsX: Recipe[] = [
   },
   {
     id: 'bx-salmon-scramble-toast',
+    link: { url: 'https://www.valio.fi/reseptit/munakokkeli/', label: 'Valio: Munakokkeli' },
     type: 'breakfast',
     name: { fi: 'Munakokkeli ja savulohi paahtoleivällä', en: 'Scrambled eggs and smoked salmon on toast' },
     minutes: 10,
@@ -536,6 +539,7 @@ const lunchesX: Recipe[] = [
   },
   {
     id: 'lx-chicken-noodle-soup',
+    link: { url: 'https://www.valio.fi/reseptit/kanakeitto/', label: 'Valio: Kanakeitto' },
     type: 'lunch',
     name: { fi: 'Nopea kananuudelikeitto', en: 'Quick chicken noodle soup' },
     minutes: 20,
@@ -790,6 +794,7 @@ const snacksX: Recipe[] = [
   }),
   snack({
     id: 'sx-tzatziki-pita',
+    link: { url: 'https://www.valio.fi/reseptit/tzatziki/', label: 'Valio: Tzatziki' },
     name: { fi: 'Tzatziki ja pitaleipä', en: 'Tzatziki with pita and cucumber' },
     minutes: 5,
     protein: 'dairy',

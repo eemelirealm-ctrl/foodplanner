@@ -46,6 +46,7 @@ export const breakfasts: Recipe[] = [
   },
   {
     id: 'b-porridge-berries',
+    link: { url: 'https://www.valio.fi/reseptit/kaurapuuro/', label: 'Valio: Kaurapuuro' },
     type: 'breakfast',
     name: { fi: 'Kaurapuuro, marjat ja raejuusto', en: 'Oat porridge with berries and cottage cheese' },
     minutes: 8,

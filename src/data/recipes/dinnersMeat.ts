@@ -9,6 +9,7 @@ export const dinnersMeat: Recipe[] = [
   // --- Beef ---
   {
     id: 'dm-quick-macaroni-casserole',
+    link: { url: 'https://www.valio.fi/reseptit/makaronilaatikko/', label: 'Valio: Makaronilaatikko' },
     type: 'dinner',
     name: { fi: 'Nopea makaronilaatikko', en: 'Quick Finnish macaroni and mince bake' },
     minutes: 40,
@@ -44,6 +45,7 @@ export const dinnersMeat: Recipe[] = [
   },
   {
     id: 'dm-beef-mince-soup',
+    link: { url: 'https://www.valio.fi/reseptit/jauhelihakeitto/', label: 'Valio: Jauhelihakeitto' },
     type: 'dinner',
     name: { fi: 'Jauhelihakeitto', en: 'Finnish beef mince soup' },
     minutes: 35,
@@ -261,6 +263,7 @@ export const dinnersMeat: Recipe[] = [
   },
   {
     id: 'dm-goulash-soup',
+    link: { url: 'https://www.valio.fi/reseptit/gulassikeitto/', label: 'Valio: Gulassikeitto' },
     type: 'dinner',
     name: { fi: 'Unkarilainen gulassikeitto', en: 'Hungarian beef goulash soup' },
     minutes: 40,
@@ -300,6 +303,7 @@ export const dinnersMeat: Recipe[] = [
   },
   {
     id: 'dm-lasagne-pasta-bake',
+    link: { url: 'https://www.valio.fi/reseptit/lasagne/', label: 'Valio: Lasagne' },
     type: 'dinner',
     name: { fi: 'Pikalasagnevuoka', en: 'Quick lasagne-style pasta bake' },
     minutes: 40,
@@ -336,6 +340,7 @@ export const dinnersMeat: Recipe[] = [
   },
   {
     id: 'dm-beef-stroganoff',
+    link: { url: 'https://www.valio.fi/reseptit/stroganoff/', label: 'Valio: Stroganoff' },
     type: 'dinner',
     name: { fi: 'Naudan stroganoff ja riisi', en: 'Beef and mushroom stroganoff with rice' },
     minutes: 30,

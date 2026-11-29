@@ -11,7 +11,9 @@ Installable web app (PWA) for weekly meal plans, recipes and shopping lists. Fin
 - Approximate protein per serving and per day
 - All data stays on the device (localStorage); export/import JSON in Settings
 
-No API keys or backend needed: recipes ship with the app in `src/data/recipes`.
+No API keys or backend needed: 160 recipes ship with the app in `src/data/recipes`
+(20 breakfasts, 12 lunches, 99 dinners, 29 snacks). Where Valio has a matching
+classic recipe, it is linked (links verified to exist).
 
 ## Development
 

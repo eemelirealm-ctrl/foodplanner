@@ -4,6 +4,7 @@ import { ing, opt } from './helpers'
 export const dinnersVeg: Recipe[] = [
   {
     id: 'dv-oven-shakshuka-feta',
+    link: { url: 'https://www.valio.fi/reseptit/shakshuka/', label: 'Valio: Shakshuka' },
     type: 'dinner',
     name: { fi: 'Uunishakshuka, kikherneet ja feta', en: 'Oven shakshuka with chickpeas and feta' },
     minutes: 35,
@@ -222,6 +223,7 @@ export const dinnersVeg: Recipe[] = [
   },
   {
     id: 'dv-red-lentil-soup-feta',
+    link: { url: 'https://www.valio.fi/reseptit/linssikeitto/', label: 'Valio: Linssikeitto' },
     type: 'dinner',
     name: { fi: 'Turkkilainen punalinssikeitto ja feta', en: 'Turkish red lentil soup with feta' },
     minutes: 30,
@@ -478,6 +480,7 @@ export const dinnersVeg: Recipe[] = [
   },
   {
     id: 'dv-spinach-soup-eggs',
+    link: { url: 'https://www.valio.fi/reseptit/pinaattikeitto/', label: 'Valio: Pinaattikeitto' },
     type: 'dinner',
     name: { fi: 'Pinaattikeitto, valkopavut ja keitetyt munat', en: 'Finnish spinach soup with white beans and eggs' },
     minutes: 30,
@@ -499,13 +502,13 @@ export const dinnersVeg: Recipe[] = [
       fi: [
         'Keitä kuutioitua perunaa ja hienonnettua sipulia 3 dl:ssa vettä liemikuution kanssa 10 minuuttia.',
         'Keitä munat samaan aikaan 9 minuuttia, jäähdytä ja kuori.',
-        'Lisää kattilaan pinaatti, valkopavut ja maito ja kuumenna kiehuvaksi. Soseuta sauvasekoittimella ja mausta suolalla, pippurilla.',
+        'Lisää kattilaan pinaatti, valkopavut ja maito ja kuumenna kiehuvaksi. Soseuta sauvasekoittimella ja mausta suolalla ja pippurilla.',
         'Tarjoa keitto puolitettujen munien ja ruisleivän kanssa.',
       ],
       en: [
         'Boil diced potato and chopped onion in 3 dl water with the stock cube for 10 minutes.',
         'Meanwhile boil the eggs for 9 minutes, cool and peel.',
-        'Add the spinach, white beans and milk and bring to the boil. Blend with a stick blender and season with salt, pepper.',
+        'Add the spinach, white beans and milk and bring to the boil. Blend with a stick blender and season with salt and pepper.',
         'Serve the soup with halved eggs and rye bread.',
       ],
     },

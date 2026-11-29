@@ -56,6 +56,7 @@ export const lunches: Recipe[] = [
   },
   {
     id: 'l-lentil-soup-quick',
+    link: { url: 'https://www.valio.fi/reseptit/linssikeitto/', label: 'Valio: Linssikeitto' },
     type: 'lunch',
     name: { fi: 'Nopea punalinssikeitto', en: 'Quick red lentil soup' },
     minutes: 25,

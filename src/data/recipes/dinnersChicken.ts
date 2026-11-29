@@ -271,6 +271,7 @@ export const dinnersChicken: Recipe[] = [
   },
   {
     id: 'dc-sheet-pan-fajitas',
+    link: { url: 'https://www.valio.fi/reseptit/kanafajitat/', label: 'Valio: Kanafajitat' },
     type: 'dinner',
     name: { fi: 'Kanafajitat uunipellillä', en: 'Sheet-pan chicken fajitas' },
     minutes: 30,

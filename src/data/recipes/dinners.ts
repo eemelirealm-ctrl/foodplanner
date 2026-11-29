@@ -7,6 +7,7 @@ import { ing, opt } from './helpers'
 export const dinners: Recipe[] = [
   {
     id: 'd-salmon-tray-potatoes',
+    link: { url: 'https://www.valio.fi/reseptit/uunilohi/', label: 'Valio: Uunilohi' },
     type: 'dinner',
     name: { fi: 'Uunilohi, perunat ja parsakaali', en: 'Oven salmon with potatoes and broccoli' },
     minutes: 35,
@@ -353,6 +354,7 @@ export const dinners: Recipe[] = [
   },
   {
     id: 'd-salmon-soup',
+    link: { url: 'https://www.valio.fi/reseptit/lohikeitto/', label: 'Valio: Lohikeitto' },
     type: 'dinner',
     name: { fi: 'Lohikeitto', en: 'Finnish salmon soup' },
     minutes: 30,
@@ -755,6 +757,7 @@ export const dinners: Recipe[] = [
   },
   {
     id: 'd-stuffed-sweet-potato',
+    link: { url: 'https://www.valio.fi/reseptit/taytetyt-uunibataatit/', label: 'Valio: Täytetyt uunibataatit' },
     type: 'dinner',
     name: { fi: 'Täytetyt uunibataatit', en: 'Stuffed baked sweet potatoes' },
     minutes: 40,

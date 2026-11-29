@@ -187,6 +187,11 @@ const list: Ingredient[] = [
   i('fish-sauce', 'kalakastike', 'fish sauce', 'oils', 'ml', 5.0, 200),
   i('ketchup', 'ketsuppi', 'ketchup', 'oils', 'g', 1.2, 500, { staple: true }),
 
+  // --- Asian grocery ---
+  i('gochujang', 'gochujang (korealainen chilitahna)', 'gochujang (Korean chilli paste)', 'asian', 'g', 4.0, 500),
+  i('gochugaru', 'gochugaru (korealainen chilijauhe)', 'gochugaru (Korean chilli powder)', 'asian', 'g', 0, 100, { density: 0.45 }),
+  i('hoisin', 'hoisinkastike', 'hoisin sauce', 'asian', 'ml', 2.5, 250, { density: 1.2 }),
+
   // --- Spices (pantry staples by default) ---
   i('salt', 'suola', 'salt', 'spices', 'g', 0, 1000, { staple: true, density: 1.2 }),
   i('pepper', 'mustapippuri', 'black pepper', 'spices', 'g', 0, 50, { staple: true, density: 0.5 }),
@@ -225,5 +230,6 @@ export const SECTION_ORDER: Section[] = [
   'canned',
   'oils',
   'spices',
+  'asian',
   'other',
 ]

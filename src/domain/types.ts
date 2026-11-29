@@ -17,6 +17,7 @@ export type Section =
   | 'frozen'
   | 'spices'
   | 'oils'
+  | 'asian'
   | 'other'
 
 export type BaseUnit = 'g' | 'ml' | 'pcs'

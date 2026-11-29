@@ -76,6 +76,7 @@ const fi = {
     frozen: 'Pakasteet',
     spices: 'Mausteet',
     oils: 'Öljyt ja kastikkeet',
+    asian: 'Aasialainen kauppa',
     other: 'Muut',
   } satisfies Record<Section, string>,
 }
@@ -158,6 +159,7 @@ const en: Dict = {
     frozen: 'Frozen',
     spices: 'Spices',
     oils: 'Oils & sauces',
+    asian: 'Asian grocery',
     other: 'Other',
   },
 }

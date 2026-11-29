@@ -13,6 +13,12 @@ describe('recipe data', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it('has unique names', () => {
+    const fi = RECIPES.map((r) => r.name.fi.toLowerCase())
+    const dupes = fi.filter((n, i) => fi.indexOf(n) !== i)
+    expect(dupes).toEqual([])
+  })
+
   it.each(RECIPES.map((r) => [r.id, r] as const))('%s is valid', (_id, r) => {
     for (const x of r.ingredients) expect(INGREDIENTS[x.id], `${r.id}: unknown ingredient ${x.id}`).toBeDefined()
     expect(r.steps.fi.length).toBeGreaterThan(0)

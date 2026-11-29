@@ -61,7 +61,11 @@ export function fmtQty(qty: number, unit: RecipeUnit, lang: Lang): string {
 
 /** Format a base-unit amount for the shopping list. */
 export function fmtBase(ing: Ingredient, qty: number, lang: Lang): string {
-  if (ing.base === 'pcs') return lang === 'fi' ? `${fmtNumber(qty)} kpl` : fmtNumber(qty)
+  if (ing.base === 'pcs') {
+    // You can't buy a quarter of a pepper: round whole items up.
+    const n = Math.max(1, Math.ceil(qty - 0.1))
+    return lang === 'fi' ? `${n} kpl` : String(n)
+  }
   if (ing.base === 'g') return qty >= 1000 ? `${fmtNumber(qty / 1000)} kg` : `${fmtNumber(qty)} g`
   if (qty >= 1000) return `${fmtNumber(qty / 1000)} l`
   if (qty >= 100) return `${fmtNumber(qty / 100)} dl`

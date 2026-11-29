@@ -109,8 +109,14 @@ export interface Preferences {
   includeSnack: boolean
   /** Fixed breakfast eaten most days, or null for variety. */
   usualBreakfast: string | null
-  /** Days (0=Mon) where breakfast varies even with a usual breakfast set. */
-  varietyBreakfastDays: number[]
+  /** How many days per week get a different breakfast (weekends first). */
+  breakfastVariety: number
+  /** Split the week's shopping into two trips. */
+  shoppingTrips: 1 | 2
+  /** First day (0=Mon) covered by the second trip, e.g. 3 = Thursday. */
+  secondTripStartDay: number
+  /** Buy long-life items (dry, canned, frozen, spices) for the whole week on the first trip. */
+  longLifeOnFirstTrip: boolean
   /** Ingredient ids never to plan. */
   dislikedIngredients: string[]
   maxMinutes: number

@@ -1,6 +1,6 @@
 import { INGREDIENTS } from '../data/ingredients'
 import { RECIPES } from '../data/recipes'
-import type { DayPlan, MealType, PlannedMeal, Preferences, Recipe, UserState, WeekPlan } from './types'
+import type { DayPlan, MealType, PlannedMeal, Recipe, UserState, WeekPlan } from './types'
 import { addDays, toISODate } from './dates'
 
 export function mulberry32(seed: number) {
@@ -88,9 +88,53 @@ function pickVaried(pool: Recipe[], used: Recipe[], rand: () => number, ctx: Omi
   return weightedPick(candidates, candidates.map((r) => scoreRecipe(r, { ...ctx, chosen: used })), rand)
 }
 
-export function defaultBreakfastFor(day: number, prefs: Preferences): string | null {
-  if (prefs.usualBreakfast && !prefs.varietyBreakfastDays.includes(day)) return prefs.usualBreakfast
-  return null
+/**
+ * Days that get a non-usual breakfast: weekends first (Sun, Sat), then
+ * weekdays in a shuffled order so the variety moves around week to week.
+ */
+export function varietyDays(count: number, rand: () => number): number[] {
+  const weekdays = [0, 1, 2, 3, 4]
+  for (let i = weekdays.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[weekdays[i], weekdays[j]] = [weekdays[j], weekdays[i]]
+  }
+  return [6, 5, ...weekdays].slice(0, Math.max(0, Math.min(7, count)))
+}
+
+function pickBreakfast(state: UserState, used: Recipe[], rand: () => number): Recipe | undefined {
+  const pool = eligible('breakfast', state).filter((r) => r.id !== state.prefs.usualBreakfast)
+  return pickVaried(pool, used, rand, { favourites: new Set(state.favourites), pantry: new Set(state.pantry) })
+}
+
+/**
+ * Change how many days have a varied breakfast in an existing plan, keeping
+ * everything else (dinners, lunches, snacks) as it is.
+ */
+export function rebalanceBreakfasts(state: UserState, plan: WeekPlan, count: number, seed?: number): WeekPlan {
+  const usual = state.prefs.usualBreakfast
+  if (!usual) return plan
+  const rand = mulberry32(seed ?? hashString(plan.weekStart + Date.now()))
+  const days = plan.days.map((d) => ({ ...d }))
+  const isVaried = (d: number) => !!days[d].breakfast && days[d].breakfast!.recipeId !== usual
+  const order = varietyDays(7, rand) // preference order for adding
+  let current = order.filter(isVaried)
+  // Too many: drop from the least preferred end (weekdays before weekends).
+  while (current.length > count) {
+    const d = current.pop()!
+    days[d].breakfast = { recipeId: usual }
+  }
+  // Too few: add in preference order.
+  const used = current.map((d) => RECIPES.find((r) => r.id === days[d].breakfast!.recipeId)!).filter(Boolean)
+  for (const d of order) {
+    if (current.length >= count) break
+    if (isVaried(d)) continue
+    const b = pickBreakfast(state, used, rand)
+    if (!b) break
+    used.push(b)
+    days[d].breakfast = { recipeId: b.id }
+    current = [...current, d]
+  }
+  return { ...plan, days }
 }
 
 export function generateWeek(state: UserState, weekStart: string, seed?: number): WeekPlan {
@@ -112,7 +156,7 @@ export function generateWeek(state: UserState, weekStart: string, seed?: number)
     if (pick) dinners.push(pick)
   }
 
-  const breakfasts = eligible('breakfast', state).filter((r) => r.id !== prefs.usualBreakfast)
+  const variedBreakfastDays = new Set(prefs.usualBreakfast ? varietyDays(prefs.breakfastVariety, rand) : [0, 1, 2, 3, 4, 5, 6])
   const lunches = eligible('lunch', state)
   const snacks = eligible('snack', state)
   const usedB: Recipe[] = []
@@ -125,10 +169,9 @@ export function generateWeek(state: UserState, weekStart: string, seed?: number)
   const days: DayPlan[] = []
   for (let d = 0; d < 7; d++) {
     const day: DayPlan = {}
-    const fixedB = defaultBreakfastFor(d, prefs)
-    if (fixedB) day.breakfast = { recipeId: fixedB }
+    if (prefs.usualBreakfast && !variedBreakfastDays.has(d)) day.breakfast = { recipeId: prefs.usualBreakfast }
     else {
-      const b = pickVaried(breakfasts, usedB, rand, base)
+      const b = pickBreakfast(state, usedB, rand)
       if (b) {
         usedB.push(b)
         day.breakfast = { recipeId: b.id }

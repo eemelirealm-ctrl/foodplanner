@@ -135,3 +135,12 @@ main { padding: 0 12px 16px; }
 .settings .field.check-line { flex-direction: row; color: var(--text); font-weight: 600; }
 .settings input[type='number'], .settings select, .settings input[type='search'] { padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); max-width: 100%; }
 .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+.small { font-size: 0.8rem; }
+.segmented { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; }
+.segmented button { border: 0; background: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; min-width: 36px; font-size: 0.9rem; }
+.segmented button.on { background: var(--accent); color: #fff; font-weight: 600; }
+.segmented.wide { display: flex; width: 100%; margin-bottom: 8px; }
+.segmented.wide button { flex: 1; padding: 8px 6px; }
+.variety-row { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font-size: 0.9rem; flex-wrap: wrap; }
+.toolbar .hint { margin-top: 2px; }

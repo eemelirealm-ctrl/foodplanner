@@ -4,15 +4,16 @@ Installable web app (PWA) for weekly meal plans, recipes and shopping lists. Fin
 
 - Weekly plan Monday–Sunday: breakfast, lunch, dinner and optional snack
 - Dinners make 2 portions; the second becomes next day's lunch (Sunday's goes to next Monday)
-- Usual breakfast (default: Greek yogurt, berries & granola) with optional variety days
+- Usual breakfast (default: Greek yogurt, berries & granola) with 0–3 variety breakfasts a week (quick toggle on the week view; weekends first)
 - Swap any meal (ranked alternatives), favourites (planned more often), "don't suggest again"
 - Pantry: items at home are left off the shopping list and favoured by the planner
 - Shopping list grouped by store section, with pack suggestions, check-off and copy-to-clipboard
+- Two shopping trips: a weekend trip (Mon–Wed fresh food + all long-life items) and a midweek trip for the rest; split day adjustable
 - Approximate protein per serving and per day
 - All data stays on the device (localStorage); export/import JSON in Settings
 
-No API keys or backend needed: 160 recipes ship with the app in `src/data/recipes`
-(20 breakfasts, 12 lunches, 99 dinners, 29 snacks). Where Valio has a matching
+No API keys or backend needed: 177 recipes ship with the app in `src/data/recipes`
+(20 breakfasts, 12 lunches, 101 dinners, 44 snacks). Where Valio has a matching
 classic recipe, it is linked (links verified to exist).
 
 ## Development

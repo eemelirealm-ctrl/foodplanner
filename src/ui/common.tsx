@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { getIngredient } from '../data/ingredients'
+import { addDays, fromISODate, mondayOf, toISODate } from '../domain/dates'
 import { getRecipe } from '../data/recipes'
 import { fmtQty, proteinPerServing } from '../domain/quantities'
 import type { Recipe } from '../domain/types'
@@ -122,6 +123,43 @@ export function RecipeRow({ recipe, onOpen, right }: { recipe: Recipe; onOpen: (
         </div>
       </div>
       {right}
+    </div>
+  )
+}
+
+export function useFmtDate() {
+  const { state } = useStore()
+  return (d: Date) => d.toLocaleDateString(state.prefs.lang === 'fi' ? 'fi-FI' : 'en-GB', { day: 'numeric', month: 'numeric' })
+}
+
+/** ‹ week range › with a hint whether it is this or next week. */
+export function WeekNav({ week, setWeek }: { week: string; setWeek: (w: string) => void }) {
+  const { t } = useStore()
+  const fmtDate = useFmtDate()
+  const thisWeek = mondayOf(new Date())
+  const nextWeek = toISODate(addDays(thisWeek, 7))
+  return (
+    <div className="week-nav">
+      <button className="icon-btn" aria-label={t.prevWeek} onClick={() => setWeek(toISODate(addDays(week, -7)))}>
+        ‹
+      </button>
+      <div className="week-label">
+        <strong>
+          {fmtDate(fromISODate(week))}–{fmtDate(addDays(week, 6))}
+        </strong>
+        {week === thisWeek ? (
+          <span className="muted small">{t.thisWeek}</span>
+        ) : week === nextWeek ? (
+          <span className="muted small">{t.nextWeek}</span>
+        ) : (
+          <button className="link-btn" onClick={() => setWeek(thisWeek)}>
+            {t.thisWeek}
+          </button>
+        )}
+      </div>
+      <button className="icon-btn" aria-label={t.nextWeek} onClick={() => setWeek(toISODate(addDays(week, 7)))}>
+        ›
+      </button>
     </div>
   )
 }

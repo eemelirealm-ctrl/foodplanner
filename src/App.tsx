@@ -32,7 +32,7 @@ function Shell() {
       </header>
       <main>
         {tab === 'week' && <WeekView week={week} setWeek={setWeek} />}
-        {tab === 'shopping' && <ShoppingView week={week} />}
+        {tab === 'shopping' && <ShoppingView week={week} setWeek={setWeek} />}
         {tab === 'recipes' && <RecipesView />}
         {tab === 'pantry' && <PantryView />}
         {tab === 'settings' && <SettingsView />}

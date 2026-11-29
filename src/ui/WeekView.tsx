@@ -1,22 +1,20 @@
 import { useMemo, useState } from 'react'
 import { getRecipe } from '../data/recipes'
-import { addDays, fromISODate, mondayOf, toISODate } from '../domain/dates'
-import { applySwap, generateWeek, swapOptions, type Slot } from '../domain/planner'
+import { addDays, toISODate } from '../domain/dates'
+import { applySwap, generateWeek, rebalanceBreakfasts, swapOptions, type Slot } from '../domain/planner'
 import { proteinPerServing } from '../domain/quantities'
 import type { WeekPlan } from '../domain/types'
 import { useStore } from '../state/store'
-import { FavButton, RecipeDetail, RecipeRow, Sheet } from './common'
+import { FavButton, RecipeDetail, RecipeRow, Sheet, useFmtDate, WeekNav } from './common'
 
 const SLOTS: Slot[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
 export function WeekView({ week, setWeek }: { week: string; setWeek: (w: string) => void }) {
   const { state, update, t } = useStore()
-  const lang = state.prefs.lang
   const plan = state.plans[week]
   const [open, setOpen] = useState<string | null>(null)
   const [swapping, setSwapping] = useState<{ day: number; slot: Slot } | null>(null)
   const today = toISODate(new Date())
-  const thisWeek = mondayOf(new Date())
 
   const savePlan = (p: WeekPlan) => update((s) => ({ ...s, plans: { ...s.plans, [p.weekStart]: p } }))
 
@@ -37,28 +35,19 @@ export function WeekView({ week, setWeek }: { week: string; setWeek: (w: string)
     return total / 7
   }, [plan, state.prefs.includeSnack])
 
-  const fmtDate = (d: Date) => d.toLocaleDateString(lang === 'fi' ? 'fi-FI' : 'en-GB', { day: 'numeric', month: 'numeric' })
+  const fmtDate = useFmtDate()
+
+  const setVariety = (n: number) => {
+    update((s) => {
+      const next = { ...s, prefs: { ...s.prefs, breakfastVariety: n } }
+      const p = next.plans[week]
+      return p ? { ...next, plans: { ...next.plans, [week]: rebalanceBreakfasts(next, p, n) } } : next
+    })
+  }
 
   return (
     <section>
-      <div className="week-nav">
-        <button className="icon-btn" aria-label={t.prevWeek} onClick={() => setWeek(toISODate(addDays(week, -7)))}>
-          ‹
-        </button>
-        <div className="week-label">
-          <strong>
-            {fmtDate(fromISODate(week))}–{fmtDate(addDays(week, 6))}
-          </strong>
-          {week !== thisWeek && (
-            <button className="link-btn" onClick={() => setWeek(thisWeek)}>
-              {t.thisWeek}
-            </button>
-          )}
-        </div>
-        <button className="icon-btn" aria-label={t.nextWeek} onClick={() => setWeek(toISODate(addDays(week, 7)))}>
-          ›
-        </button>
-      </div>
+      <WeekNav week={week} setWeek={setWeek} />
 
       {!plan ? (
         <div className="empty">
@@ -72,6 +61,19 @@ export function WeekView({ week, setWeek }: { week: string; setWeek: (w: string)
           <div className="summary">
             {t.weekProtein}: <strong>~{Math.round(avgProtein)}</strong> {t.perDay}
           </div>
+          {state.prefs.usualBreakfast && (
+            <div className="variety-row" title={t.breakfastVarietyHint}>
+              <span>🥣 {t.breakfastVariety}</span>
+              <div className="segmented" role="group" aria-label={t.breakfastVariety}>
+                {[0, 1, 2, 3].map((n) => (
+                  <button key={n} className={state.prefs.breakfastVariety === n ? 'on' : ''} aria-pressed={state.prefs.breakfastVariety === n} onClick={() => setVariety(n)}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <span className="muted small">{t.perWeekShort}</span>
+            </div>
+          )}
           {plan.days.map((day, d) => {
             const date = toISODate(addDays(week, d))
             return (

@@ -42,7 +42,10 @@ export function initialState(lang: 'fi' | 'en' = 'fi'): UserState {
       people: 1,
       includeSnack: true,
       usualBreakfast: DEFAULT_BREAKFAST,
-      varietyBreakfastDays: [6],
+      breakfastVariety: 2,
+      shoppingTrips: 2,
+      secondTripStartDay: 3,
+      longLifeOnFirstTrip: true,
       dislikedIngredients: ['olives'],
       maxMinutes: 40,
       repeatGapWeeks: 3,
@@ -60,6 +63,11 @@ export function initialState(lang: 'fi' | 'en' = 'fi'): UserState {
 /** Fill in fields added after a state was first saved. */
 export function migrate(raw: Partial<UserState>): UserState {
   const base = initialState(raw.prefs?.lang)
+  const oldPrefs = raw.prefs as (Partial<UserState['prefs']> & { varietyBreakfastDays?: number[] }) | undefined
+  if (oldPrefs?.varietyBreakfastDays && oldPrefs.breakfastVariety === undefined) {
+    oldPrefs.breakfastVariety = oldPrefs.varietyBreakfastDays.length
+    delete oldPrefs.varietyBreakfastDays
+  }
   return {
     ...base,
     ...raw,

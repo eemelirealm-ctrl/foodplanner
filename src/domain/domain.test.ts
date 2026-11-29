@@ -3,9 +3,11 @@ import { INGREDIENTS } from '../data/ingredients'
 import { RECIPES } from '../data/recipes'
 import { initialState } from '../state/storage'
 import { addDays, mondayOf, toISODate } from './dates'
-import { applySwap, generateWeek, swapOptions } from './planner'
+import { applySwap, generateWeek, rebalanceBreakfasts, swapOptions, varietyDays } from './planner'
 import { proteinPerServing } from './quantities'
-import { buildShoppingList } from './shopping'
+import { buildShoppingList, buildShoppingTrips, isPerishable } from './shopping'
+import { getIngredient } from '../data/ingredients'
+import { migrate } from '../state/storage'
 
 describe('recipe data', () => {
   it('has unique ids', () => {
@@ -54,8 +56,10 @@ describe('planner', () => {
         expect(day.lunch?.leftoverOf?.day).toBe(d - 1)
         expect(day.lunch?.recipeId).toBe(plan.days[d - 1].dinner?.recipeId)
       }
-      if (d < 6) expect(day.breakfast?.recipeId).toBe(state.prefs.usualBreakfast)
+      if (d < 5) expect(day.breakfast?.recipeId).toBe(state.prefs.usualBreakfast)
     }
+    // Default: 2 varied breakfasts, on the weekend.
+    expect(plan.days[5].breakfast?.recipeId).not.toBe(state.prefs.usualBreakfast)
     expect(plan.days[6].breakfast?.recipeId).not.toBe(state.prefs.usualBreakfast)
     // First week ever: Monday lunch is a stand-alone lunch.
     expect(plan.days[0].lunch?.leftoverOf).toBeUndefined()
@@ -100,6 +104,77 @@ describe('planner', () => {
   })
 })
 
+describe('breakfast variety', () => {
+  const state = initialState('en')
+  const usual = state.prefs.usualBreakfast
+  const variedCount = (p: ReturnType<typeof generateWeek>) => p.days.filter((d) => d.breakfast!.recipeId !== usual).length
+
+  it('fills weekends first, then weekdays', () => {
+    expect(varietyDays(2, () => 0.5)).toEqual([6, 5])
+    expect(varietyDays(3, () => 0.5)).toHaveLength(3)
+    expect(varietyDays(0, () => 0.5)).toEqual([])
+  })
+
+  it.each([0, 1, 2, 3, 7])('generates %i varied breakfasts', (n) => {
+    const plan = generateWeek({ ...state, prefs: { ...state.prefs, breakfastVariety: n } }, '2026-11-30', 9)
+    expect(variedCount(plan)).toBe(n)
+    const ids = plan.days.map((d) => d.breakfast!.recipeId).filter((id) => id !== usual)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('rebalances only breakfasts', () => {
+    const plan = generateWeek(state, '2026-11-30', 4)
+    for (const n of [3, 0, 1, 2]) {
+      const re = rebalanceBreakfasts(state, plan, n, 1)
+      expect(variedCount(re)).toBe(n)
+      expect(re.days.map((d) => d.dinner)).toEqual(plan.days.map((d) => d.dinner))
+    }
+    // Going 2 -> 3 keeps the existing weekend variety.
+    const three = rebalanceBreakfasts(state, plan, 3, 1)
+    expect(three.days[5].breakfast).toEqual(plan.days[5].breakfast)
+    expect(three.days[6].breakfast).toEqual(plan.days[6].breakfast)
+  })
+
+  it('migrates old fixed variety days to a count', () => {
+    const old = { ...initialState('fi'), prefs: { ...initialState('fi').prefs, breakfastVariety: undefined, varietyBreakfastDays: [5, 6] } }
+    expect(migrate(old as never).prefs.breakfastVariety).toBe(2)
+    expect('varietyBreakfastDays' in migrate(old as never).prefs).toBe(false)
+  })
+})
+
+describe('shopping trips', () => {
+  const state = initialState('en')
+  const plan = generateWeek(state, '2026-11-30', 3)
+  const total = (trips: ReturnType<typeof buildShoppingTrips>) => {
+    const m = new Map<string, number>()
+    for (const tr of trips) for (const s of tr.sections) for (const r of s.rows) m.set(r.ingredient.id, (m.get(r.ingredient.id) ?? 0) + r.qty)
+    return m
+  }
+
+  it('splits without losing or duplicating anything', () => {
+    const whole = buildShoppingList(plan, [], 1).flatMap((s) => s.rows)
+    for (const longLifeOnFirstTrip of [true, false]) {
+      const trips = buildShoppingTrips(plan, [], { people: 1, shoppingTrips: 2, secondTripStartDay: 3, longLifeOnFirstTrip })
+      expect(trips.map((x) => [x.fromDay, x.toDay])).toEqual([[0, 2], [3, 6]])
+      const sum = total(trips)
+      for (const r of whole) expect(sum.get(r.ingredient.id)).toBeCloseTo(r.qty)
+    }
+  })
+
+  it('puts long-life items on the first trip and only fresh food on the second', () => {
+    const [, second] = buildShoppingTrips(plan, [], { people: 1, shoppingTrips: 2, secondTripStartDay: 3, longLifeOnFirstTrip: true })
+    for (const s of second.sections) for (const r of s.rows) expect(isPerishable(r.ingredient), r.ingredient.id).toBe(true)
+    expect(isPerishable(getIngredient('rice'))).toBe(false)
+    expect(isPerishable(getIngredient('salmon'))).toBe(true)
+  })
+
+  it('one trip equals the whole list', () => {
+    const trips = buildShoppingTrips(plan, [], { people: 1, shoppingTrips: 1, secondTripStartDay: 3, longLifeOnFirstTrip: true })
+    expect(trips).toHaveLength(1)
+    expect(trips[0].sections).toEqual(buildShoppingList(plan, [], 1))
+  })
+})
+
 describe('shopping list', () => {
   it('does not double count leftovers and skips pantry items', () => {
     const state = initialState('en')
@@ -111,6 +186,15 @@ describe('shopping list', () => {
     // Greek yogurt: 6 usual breakfasts x 200 g at least.
     const yogurt = rows.find((r) => r.ingredient.id === 'greek-yogurt')!
     expect(yogurt.qty).toBeGreaterThanOrEqual(1200)
+  })
+})
+
+describe('formatting', () => {
+  it('rounds whole items up on the shopping list', async () => {
+    const { fmtBase } = await import('./quantities')
+    expect(fmtBase(getIngredient('bell-pepper'), 2.25, 'fi')).toBe('3 kpl')
+    expect(fmtBase(getIngredient('bell-pepper'), 2.05, 'fi')).toBe('2 kpl')
+    expect(fmtBase(getIngredient('lemon'), 0.25, 'en')).toBe('1')
   })
 })
 

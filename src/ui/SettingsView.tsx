@@ -76,19 +76,48 @@ export function SettingsView() {
 
       {prefs.usualBreakfast && (
         <div className="field">
-          <span>{t.varietyDays}</span>
+          <span>
+            {t.breakfastVariety} ({t.perWeekShort})
+          </span>
           <div className="chips">
-            {t.daysShort.map((d, i) => (
-              <button
-                key={i}
-                className={`chip ${prefs.varietyBreakfastDays.includes(i) ? 'on' : ''}`}
-                onClick={() => set({ varietyBreakfastDays: prefs.varietyBreakfastDays.includes(i) ? prefs.varietyBreakfastDays.filter((x) => x !== i) : [...prefs.varietyBreakfastDays, i] })}
-              >
-                {d}
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+              <button key={n} className={`chip ${prefs.breakfastVariety === n ? 'on' : ''}`} onClick={() => set({ breakfastVariety: n })}>
+                {n}
               </button>
             ))}
           </div>
+          <p className="hint">{t.breakfastVarietyHint}</p>
         </div>
+      )}
+
+      <div className="field">
+        <span>{t.shoppingTrips}</span>
+        <div className="chips">
+          {([1, 2] as const).map((n) => (
+            <button key={n} className={`chip ${prefs.shoppingTrips === n ? 'on' : ''}`} onClick={() => set({ shoppingTrips: n })}>
+              {n}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {prefs.shoppingTrips === 2 && (
+        <>
+          <div className="field">
+            <span>{t.secondTripFrom}</span>
+            <div className="chips">
+              {[2, 3, 4, 5].map((d) => (
+                <button key={d} className={`chip ${prefs.secondTripStartDay === d ? 'on' : ''}`} onClick={() => set({ secondTripStartDay: d })}>
+                  {t.daysShort[d]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="field check-line">
+            <input type="checkbox" checked={prefs.longLifeOnFirstTrip} onChange={(e) => set({ longLifeOnFirstTrip: e.target.checked })} />
+            {t.longLifeOnFirstTrip}
+          </label>
+        </>
       )}
 
       <div className="field">
